@@ -16,6 +16,10 @@ AVAIL="$HOME/capstone/results/availability.csv"
 [ -f "$AVAIL" ] || echo "run_id,method,version,requests,errors,mean_latency_s,max_latency_s" > "$AVAIL"
 IP=$(kubectl get svc "$DEPLOY" -n "$NS" -o jsonpath='{.spec.clusterIP}')
 
+# --- Measurement conditions -----------------------------------------------
+[ -z "$(docker ps -q)" ] || { echo "Stop all Docker containers first (docker ps is not empty)"; exit 1; }
+awk '{ exit !($1 > 300) }' /proc/uptime || { echo "Server booted less than 5 minutes ago, wait"; exit 1; }
+
 now() { date +%s.%N; }
 
 record() {  # step start end status

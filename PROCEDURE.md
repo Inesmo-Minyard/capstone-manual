@@ -7,7 +7,7 @@ Every run must follow these steps exactly, in this order.
 - `capstone-app` working tree is clean (`git status`)
 - Logged in to GHCR (`docker login ghcr.io`)
 - `app-manual` namespace is healthy (`kubectl get pods -n app-manual`)
-
+- No other workloads on the server: `docker ps` is empty and the server has been up for at least 5 minutes (both timers check this)
 ## Steps
 
 1. **Build**
