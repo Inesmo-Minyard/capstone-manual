@@ -8,6 +8,10 @@ Every run must follow these steps exactly, in this order.
 - Logged in to GHCR (`docker login ghcr.io`)
 - `app-manual` namespace is healthy (`kubectl get pods -n app-manual`)
 - No other workloads on the server: `docker ps` is empty and the server has been up for at least 5 minutes (both timers check this)
+- Node IP matches the current Wi-Fi address: compare `ip -4 -o addr show wlp2s0` with `kubectl get node mvlab -o jsonpath='{.status.addresses[?(@.type=="InternalIP")].address}'`; if they differ, run `sudo systemctl restart k3s` and wait until the node is `Ready`
+- Record `free -m` (memory and swap) before each series
+
+
 ## Steps
 
 1. **Build**
