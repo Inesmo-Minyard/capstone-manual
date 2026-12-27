@@ -40,3 +40,28 @@ Every run must follow these steps exactly, in this order.
 
 ## Definition of done
 `kubectl rollout status` succeeds **and** the Service returns the new version.
+
+## Rollback
+Use when a release is bad (rollout does not finish, readiness fails, wrong behaviour).
+`<PREVIOUS>` is the last good version (`git log --oneline -5`).
+If `kubectl apply` was rejected, nothing reached the cluster: only fix the file (step 3).
+
+1. **Undo in the cluster**
+   ```bash
+   kubectl rollout undo deployment/capstone-app -n app-manual
+   ```
+2. **Wait until ready**
+   ```bash
+   kubectl rollout status deployment/capstone-app -n app-manual --timeout=300s
+   ```
+3. **Fix the manifest**: set `image:` back to `<PREVIOUS>` in `deployment.yaml`.
+   Without this step the cluster and the file differ (drift), and the next `kubectl apply` deploys the bad release again.
+4. **Check for drift and record**
+   ```bash
+   kubectl diff -f ~/capstone/k8s-manual/deployment.yaml   # no output, exit code 0
+   git commit -am "Rollback to <PREVIOUS>"
+   git push
+   ```
+
+### Definition of done (rollback)
+The Service returns `<PREVIOUS>` **and** `kubectl diff` exits with 0.
